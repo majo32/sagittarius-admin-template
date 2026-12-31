@@ -50,6 +50,8 @@ export class SagittariusAdmin implements OnInit, AfterViewInit {
   readonly hovered = signal(false);
   readonly drawerOpen = signal(false);
   private noHover = false;
+  /** Typ posledného ukazovateľa v sidebare (mouse / touch / pen). */
+  private lastPointerType = 'mouse';
 
   /** Zbalenie platí len na desktope, na mobile je sidebar vždy v plnej šírke. */
   readonly collapsed = computed(() => this.sidebarCollapsed() && !this.isHandset());
@@ -93,10 +95,18 @@ export class SagittariusAdmin implements OnInit, AfterViewInit {
     if (this.persistSidebarState()) {
       writeStorage(COLLAPSED_STORAGE_KEY, String(this.sidebarCollapsed()));
     }
-    // Po prepnutí krátko ignorujeme hover, aby sa sidebar hneď znova nerozbalil
+    this.resetHover();
+  }
+
+  /** Zruší hover a krátko ho ignoruje, aby sa sidebar hneď znova nerozbalil. */
+  private resetHover() {
     this.noHover = true;
     this.hovered.set(false);
     setTimeout(() => this.noHover = false, 300);
+  }
+
+  onSidebarPointerDown(event: PointerEvent) {
+    this.lastPointerType = event.pointerType || 'mouse';
   }
 
   setHovered(value: boolean) {
@@ -108,6 +118,10 @@ export class SagittariusAdmin implements OnInit, AfterViewInit {
   onNavigate() {
     if (this.isHandset()) {
       this.closeSidebar();
+    } else if (this.collapsed() && this.hovered() && this.lastPointerType !== 'mouse') {
+      // Tablet: dotyk vyvolá mouseenter, ale mouseleave nepríde – po kliknutí na linku
+      // zbalený sidebar znova zarolujeme. Pri myši ostáva rozbalený, kým kurzor neodíde.
+      this.resetHover();
     }
   }
 
