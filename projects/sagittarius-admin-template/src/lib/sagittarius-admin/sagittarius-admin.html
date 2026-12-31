@@ -1,7 +1,7 @@
 <div class="sg-admin-theme" [class.isHandset]="isHandset()" [class.isDesktop]="!isHandset()">
   <aside class="sg-admin-theme-sidebar" [class.open]="sidebarOpen()" [class.collapsed]="collapsed()"
     [class.expanded]="!collapsed()">
-    <div class="sg-admin-theme-sidebar-wrapper" [class.hover]="hovered()" [class.no-hover]="!hovered()"
+    <div #sidebarWrapper class="sg-admin-theme-sidebar-wrapper" [class.hover]="hovered()" [class.no-hover]="!hovered()"
       (mouseenter)="setHovered(true)" (mouseleave)="setHovered(false)"
       (pointerdown)="onSidebarPointerDown($event)">
       <div class="sg-admin-theme-sidebar-header">

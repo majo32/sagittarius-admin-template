@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, HostListener, OnInit, ViewChild, computed, inject, input, output, signal } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, HostListener, OnInit, ViewChild, computed, inject, input, output, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -52,6 +52,9 @@ export class SagittariusAdmin implements OnInit, AfterViewInit {
   private noHover = false;
   /** Typ posledného ukazovateľa v sidebare (mouse / touch / pen). */
   private lastPointerType = 'mouse';
+  /** Nasledujúci klik v sidebare len rozbalí zbalené menu (dotyk), nenaviguje. */
+  private suppressNextClick = false;
+  private readonly destroyRef = inject(DestroyRef);
 
   /** Zbalenie platí len na desktope, na mobile je sidebar vždy v plnej šírke. */
   readonly collapsed = computed(() => this.sidebarCollapsed() && !this.isHandset());
@@ -63,6 +66,7 @@ export class SagittariusAdmin implements OnInit, AfterViewInit {
   });
 
   @ViewChild(DrawerComponent) drawerComponent!: DrawerComponent;
+  @ViewChild('sidebarWrapper') sidebarWrapper!: ElementRef<HTMLElement>;
 
   constructor(private drawerService: DrawerService) { }
 
@@ -75,6 +79,18 @@ export class SagittariusAdmin implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     this.drawerService.setHost(this.drawerComponent, this);
+
+    // Capture fáza: klik zachytíme skôr, než sa dostane k routerLink na odkaze
+    const wrapper = this.sidebarWrapper.nativeElement;
+    const onClickCapture = (event: MouseEvent) => {
+      if (this.suppressNextClick) {
+        this.suppressNextClick = false;
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    wrapper.addEventListener('click', onClickCapture, true);
+    this.destroyRef.onDestroy(() => wrapper.removeEventListener('click', onClickCapture, true));
   }
 
   @HostListener('window:resize')
@@ -107,6 +123,14 @@ export class SagittariusAdmin implements OnInit, AfterViewInit {
 
   onSidebarPointerDown(event: PointerEvent) {
     this.lastPointerType = event.pointerType || 'mouse';
+    // Dotyk na zbalený sidebar: prvé ťuknutie ho len rozbalí. Na mouseenter sa
+    // spoliehať nedá – po predchádzajúcom ťuknutí ostáva „kurzor“ nad sidebarom
+    // a prehliadač ďalší mouseenter nevyvolá.
+    const expandOnly = this.lastPointerType !== 'mouse' && this.collapsed() && !this.hovered();
+    this.suppressNextClick = expandOnly;
+    if (expandOnly) {
+      this.hovered.set(true);
+    }
   }
 
   setHovered(value: boolean) {

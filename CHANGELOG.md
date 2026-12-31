@@ -3,6 +3,14 @@
 All notable changes to `sagittarius-admin-template` are documented here.
 The project follows [Semantic Versioning](https://semver.org/).
 
+## 0.2.4
+
+- Sidebar (tablet / touch on desktop width): the collapsed sidebar now expands on every first tap and collapses again after tapping a link. Previously, after the first navigation, a tap no longer expanded the menu – a tap on a link navigated straight away and a tap elsewhere did nothing. The first tap on a collapsed sidebar only expands it and does not navigate. Mouse behavior is unchanged.
+
+## 0.2.3
+
+- Sidebar (tablet / touch on desktop width): the collapsed sidebar expanded by a tap now collapses again after tapping a link (partial fix, completed in 0.2.4).
+
 ## 0.2.1
 
 - Drawer: closing a layer (back arrow, ×, browser Back, `DrawerRef.close()`) now plays a short exit animation instead of disappearing instantly; respects `prefers-reduced-motion`. Navigation via the menu still closes all layers immediately.
